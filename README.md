@@ -49,7 +49,7 @@ Cyrillic.
 table by `gen/Entities.bend`:
 `bend gen/Entities.bend -o gen-ent && ./gen-ent PATH/Entity.hs > Ent.bend`.
 
-**Using it.** `import ../bend-md/Cm.bend as C`, then
+**Using it.** `import ../bend-md/Cm.bend as C` (or from the hub, below), then
 `C.cm.html(True{}, C.cm.read(text))`. It imports only Base and `Ent.bend`.
 
 ## Md: GitHub's markdown (cmark-gfm)
@@ -105,3 +105,21 @@ source (or its `packages.default`) there.
 `bend FILE.bend --check-only` on each module.
 
 **License**: MIT (`LICENSE`).
+
+## From the Bend hub
+
+Published as `hhefesto-markdown@1.1.0.0` (`0x5669ebce18a2cf0f90eecf1cb877185d`,
+public and permanent, MIT), the package `nix build .#hub` makes
+(`checks.hub` checks it alone, under --verdict, beside the hub's
+`hhefesto-text@1.0.1.0`, which its Md.bend imports):
+
+```python
+import hhefesto-markdown@1.1.0.0/Cm.bend as C
+```
+
+Every module is in it at the path it has here (`hub/Package.bend`, its
+entry, imports them all). Version 1.0.0.0 (2026-11-22) has Md.bend alone.
+Fetched from the hub into an empty `BEND_LIB`, it checks and runs under
+Bend 2.0.39 (2026-12-11). To publish a new version, in a writable copy of
+`nix build .#hub`: `bend Package.bend --publish hhefesto-markdown@VERSION`
+(after `bend login`).

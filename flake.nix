@@ -20,8 +20,10 @@
       deps = [ "text" "json" ];
       modules = [ "Md" "Cm" "Ent" ];
       # what the hub's package holds beside hub/Package.bend and the LICENSE
-      # (not Md yet: it imports ../bend-text/, which the package cannot carry)
-      hubFiles = [ "Cm" "Ent" ];
+      hubFiles = modules ++ [ "PROOF" "PROPOSED" ];
+      # the hub's bend-text, which the package's Md.bend imports instead of
+      # ../bend-text/ (bend-text's own hub package, as published)
+      textHub = { version = "1.0.1.0"; hash = "0xb11290fe1d6fdc33cbc0dc7dbbe423e4"; };
       # modules over foreign (C) effects: the check names those defs, and
       # nothing else may fail
       foreign = [  ];
@@ -46,22 +48,28 @@
           rm -f $out/flake.nix $out/flake.lock
         '';
         # the package for the Bend hub, as `bend Package.bend --publish
-        # hhefesto-md@VERSION` takes it: hub/Package.bend (it imports every
-        # module) beside the modules and the LICENSE
+        # hhefesto-markdown@VERSION` takes it: hub/Package.bend (it imports
+        # every module) beside the modules, their laws and proofs, and the
+        # LICENSE; Md.bend importing the hub's bend-text
         hub = pkgs.runCommand "bend-md-hub" { } ''
           mkdir $out
           cp ${self}/hub/Package.bend ${self}/LICENSE $out/
           cp ${lib.concatMapStringsSep " " (f: "${self}/${f}.bend") hubFiles} $out/
+          chmod u+w $out/Md.bend
+          sed -i 's|^import \.\./bend-text/Text\.bend as X$|import hhefesto-text@${textHub.version}/Text.bend as X|' $out/Md.bend
+          grep -qx 'import hhefesto-text@${textHub.version}/Text.bend as X' $out/Md.bend
         '';
       };
 
       checks.${system} = {
-        # the hub's package checks as it will be published, alone (an empty
-        # BEND_LIB): its entry and all it imports, under --verdict; and it
-        # holds those files and no others
+        # the hub's package checks as it will be published, alone (a
+        # BEND_LIB holding only the hub's bend-text): its entry and all it
+        # imports, under --verdict; and it holds those files and no others
         hub = pkgs.runCommand "bend-md-hub-check" { nativeBuildInputs = [ bend ]; } ''
           export HOME=$TMPDIR BEND_NO_TELEMETRY=1 BEND_LIB=$TMPDIR/lib
-          mkdir $BEND_LIB
+          mkdir -p $BEND_LIB/names
+          cp -r ${inputs.bend-text.packages.${system}.hub} $BEND_LIB/${textHub.hash}
+          printf %s ${textHub.hash} > $BEND_LIB/names/hhefesto-text@${textHub.version}
           cp -r ${self.packages.${system}.hub} w
           chmod -R u+w w
           cd w

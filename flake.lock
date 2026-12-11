@@ -57,11 +57,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795330321,
-        "narHash": "sha256-mT2Q4iEzqxuaNyZakEWFYWoaKbvDYystFVj+yywNhUo=",
+        "lastModified": 1796851279,
+        "narHash": "sha256-MKmd7XM10S6hFISNTDYgtPwWDq538BVAu+TeZiiXIgE=",
         "owner": "hhefesto",
         "repo": "bend-text",
-        "rev": "51a927e6a9bb78f6d958eefe48314b0bc82c9d39",
+        "rev": "818f9420ccf70bdeff766690d50db98d490a2a39",
         "type": "github"
       },
       "original": {
