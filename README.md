@@ -108,17 +108,18 @@ source (or its `packages.default`) there.
 
 ## From the Bend hub
 
-Published as `hhefesto-markdown@1.1.0.0` (`0x5669ebce18a2cf0f90eecf1cb877185d`,
+Published as `hhefesto-markdown@1.2.0.0` (`0xdb1a48217ce90c2b3cea359bdd495c4e`,
 public and permanent, MIT), the package `nix build .#hub` makes
 (`checks.hub` checks it alone, under --verdict, beside the hub's
-`hhefesto-text@1.0.1.0`, which its Md.bend imports):
+`hhefesto-text@1.1.0.0`, which its Md.bend and Cm.bend import):
 
 ```python
-import hhefesto-markdown@1.1.0.0/Cm.bend as C
+import hhefesto-markdown@1.2.0.0/Cm.bend as C
 ```
 
 Every module is in it at the path it has here (`hub/Package.bend`, its
-entry, imports them all). Version 1.0.0.0 (2026-11-22) has Md.bend alone.
+entry, imports them all). Version 1.0.0.0 (2026-11-22) has Md.bend alone;
+1.1.0.0 (`0x5669ebce18a2cf0f90eecf1cb877185d`) Cm.bend with its own classes.
 Fetched from the hub into an empty `BEND_LIB`, it checks and runs under
 Bend 2.0.39 (2026-12-11). To publish a new version, in a writable copy of
 `nix build .#hub`: `bend Package.bend --publish hhefesto-markdown@VERSION`
