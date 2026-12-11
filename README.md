@@ -1,4 +1,58 @@
-# md: GitHub's markdown (cmark-gfm)
+# md: Markdown in Bend
+
+Two readers of Markdown, each with the HTML its model writes:
+
+- `Md.bend`: GitHub's markdown (cmark-gfm), as cmark writes it.
+- `Cm.bend`: CommonMark (the spec, 0.31.2), as commonmark-hs (Hackage
+  `commonmark` 0.2.6.1) writes it; with `safe`, as xpsOasis's
+  `Xpsoasis.Markdown` (its `SafeHtml`) does.
+
+## Cm: CommonMark, as commonmark-hs writes it
+
+**What it means.** A text means the tree the spec gives it: blocks
+(`cm.B`: paragraphs, headings, code, HTML blocks, rules, quotes, lists and
+their items) whose paragraphs and headings hold inlines (`cm.I`: text, code,
+breaks, emphasis, strong, links, images, raw HTML), with the reference
+definitions the text makes. `cm.read` reads the tree (`cm.Doc`);
+`cm.html(safe, doc)` writes it as commonmark-hs's `Html` does (a tight
+list's paragraphs bare, link targets through its escapeURI, `<ol start>`
+only past 1); `cm.headings(doc)` gives the headings' levels and plain text
+(xpsOasis's `markdownSubtitles` keeps the level-2 ones).
+
+With `safe` (xpsOasis's `SafeHtml`): raw HTML, inline or a block, is written
+as text (a block as a paragraph of it), a link or image target with a scheme
+other than http, https or mailto is emptied, and each heading has the id its
+plain text makes, spaces as dashes.
+
+**The machine.** Blocks are read a line at a time, as the spec's appendix
+does: each open block takes what it needs of the line's start, a new block
+may start, the rest goes to the innermost; a list is loose when a blank line
+parts its items or two blocks in one, counted as commonmark-hs counts them.
+A paragraph's inlines are read a character at a time onto a stack of nodes,
+runs of `*` and `_`, and brackets; a `]` makes a link of what is above its
+bracket, and the runs are paired by the spec's process_emphasis. Every loop
+is total: fuel bounds it.
+
+**Checked**, not proved: `test/Oracle.bend` against xpsOasis's Haskell
+backend (POST /b/wiki/preview): the spec's 652 examples and 54 of xpsOasis's
+own, 706 of 706 the same bytes (`nix flake check`'s `commonmark`).
+
+**Where it is not commonmark-hs**, by choice (`Cm.bend`'s header): a text
+that does not end with a line end is read as if it did (commonmark-hs leaves
+an empty `<p></p>` after a last heading or fence, reads a last `***` as text
+and writes a last HTML block without its line end); the text is not put in
+NFC first; past Latin-1, a character is a letter or digit unless it is in a
+punctuation or symbol block; reference labels fold case in Latin, Greek and
+Cyrillic.
+
+`Ent.bend` is HTML5's 2125 named entities, made from commonmark-hs's own
+table by `gen/Entities.bend`:
+`bend gen/Entities.bend -o gen-ent && ./gen-ent PATH/Entity.hs > Ent.bend`.
+
+**Using it.** `import ../bend-md/Cm.bend as C`, then
+`C.cm.html(True{}, C.cm.read(text))`. It imports only Base and `Ent.bend`.
+
+## Md: GitHub's markdown (cmark-gfm)
 
 **What it means.** A text means the tree CommonMark's spec gives it, with
 GitHub's tables, strikethrough, autolinks (www., http(s)://, ftp://, bare
