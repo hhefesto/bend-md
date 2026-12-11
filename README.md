@@ -41,16 +41,16 @@ own, 706 of 706 the same bytes (`nix flake check`'s `commonmark`).
 that does not end with a line end is read as if it did (commonmark-hs leaves
 an empty `<p></p>` after a last heading or fence, reads a last `***` as text
 and writes a last HTML block without its line end); the text is not put in
-NFC first; past Latin-1, a character is a letter or digit unless it is in a
-punctuation or symbol block; reference labels fold case in Latin, Greek and
-Cyrillic.
+NFC first; reference labels fold case in Latin, Greek and Cyrillic. Which
+characters are letters, marks or numbers is bend-text's `Uni.bend`, GHC's.
 
 `Ent.bend` is HTML5's 2125 named entities, made from commonmark-hs's own
 table by `gen/Entities.bend`:
 `bend gen/Entities.bend -o gen-ent && ./gen-ent PATH/Entity.hs > Ent.bend`.
 
 **Using it.** `import ../bend-md/Cm.bend as C` (or from the hub, below), then
-`C.cm.html(True{}, C.cm.read(text))`. It imports only Base and `Ent.bend`.
+`C.cm.html(True{}, C.cm.read(text))`. It imports Base, `Ent.bend` and
+bend-text's `Text.bend` (`../bend-text/`).
 
 ## Md: GitHub's markdown (cmark-gfm)
 

@@ -1,5 +1,6 @@
 import Base
 import ./Ent.bend as E
+import ../bend-text/Text.bend as X
 
 # Cm: CommonMark (the spec, 0.31.2) read into a tree of blocks and inlines,
 # and the tree written as HTML as commonmark-hs (Hackage `commonmark`
@@ -24,9 +25,6 @@ import ./Ent.bend as E
 #   a "***" there is text, a heading or fence there leaves an empty
 #   paragraph after it, and an HTML block there has no line end).
 # - The text is not put in Unicode's NFC first.
-# - Which characters are letters, digits or marks (for * and _, and safe
-#   mode's schemes): exact in ASCII and Latin-1; past them, all but the
-#   punctuation and symbol blocks (cm.word).
 # - Case folding (reference labels): Latin, Greek and Cyrillic (cm.fold).
 #
 # The parts and what can run at once: a document's blocks are read one
@@ -1499,20 +1497,10 @@ type cm.I is Data:
   cm.IImg{+url: String, +title: String, +kids: List<&2, cm.I>}
   cm.IRaw{+s: String}
 
-# a letter, digit or mark (commonmark-hs's word characters; past ASCII, all
-# but the punctuation and symbol blocks)
+# a letter, mark or number (commonmark-hs's word characters: isAlphaNum or
+# isMark, as bend-text's classes, GHC's, have them)
 def cm.word(+c: U32) -> Bool:
-  cm.if(Bool, U32.is_lt(c, 128), u => cm.alnum(c),
-    u => Bool.not(cm.uspace(c)
-      || (U32.is_ge(c, 161) && U32.is_le(c, 191) && Bool.not(U32.is_eq(c, 170) || U32.is_eq(c, 178) || U32.is_eq(c, 179) || U32.is_eq(c, 181) || U32.is_eq(c, 185) || U32.is_eq(c, 186) || U32.is_eq(c, 188) || U32.is_eq(c, 189) || U32.is_eq(c, 190)))
-      || U32.is_eq(c, 215) || U32.is_eq(c, 247)
-      || (U32.is_ge(c, 706) && U32.is_le(c, 709)) || (U32.is_ge(c, 722) && U32.is_le(c, 735)) || (U32.is_ge(c, 741) && U32.is_le(c, 747)) || U32.is_eq(c, 749) || (U32.is_ge(c, 751) && U32.is_le(c, 767))
-      || U32.is_eq(c, 894) || U32.is_eq(c, 903) || U32.is_eq(c, 1370) || (U32.is_ge(c, 1371) && U32.is_le(c, 1375)) || U32.is_eq(c, 1417) || U32.is_eq(c, 1418)
-      || (U32.is_ge(c, 8192) && U32.is_le(c, 8303)) || (U32.is_ge(c, 8352) && U32.is_le(c, 8399)) || (U32.is_ge(c, 8448) && U32.is_le(c, 8527) && Bool.not(U32.is_eq(c, 8450) || U32.is_eq(c, 8455) || (U32.is_ge(c, 8458) && U32.is_le(c, 8467)) || U32.is_eq(c, 8469) || (U32.is_ge(c, 8473) && U32.is_le(c, 8477)) || U32.is_eq(c, 8484) || U32.is_eq(c, 8486) || U32.is_eq(c, 8488) || (U32.is_ge(c, 8490) && U32.is_le(c, 8493)) || (U32.is_ge(c, 8495) && U32.is_le(c, 8505)) || (U32.is_ge(c, 8508) && U32.is_le(c, 8511)) || (U32.is_ge(c, 8517) && U32.is_le(c, 8521)) || U32.is_eq(c, 8526)))
-      || (U32.is_ge(c, 8592) && U32.is_le(c, 9311)) || (U32.is_ge(c, 9372) && U32.is_le(c, 9449)) || (U32.is_ge(c, 9472) && U32.is_le(c, 10101)) || (U32.is_ge(c, 10132) && U32.is_le(c, 11263))
-      || (U32.is_ge(c, 11776) && U32.is_le(c, 11903)) || (U32.is_ge(c, 12289) && U32.is_le(c, 12292)) || (U32.is_ge(c, 12296) && U32.is_le(c, 12320)) || U32.is_eq(c, 12336) || U32.is_eq(c, 12349) || U32.is_eq(c, 12448) || U32.is_eq(c, 12539)
-      || (U32.is_ge(c, 65040) && U32.is_le(c, 65071)) || (U32.is_ge(c, 65072) && U32.is_le(c, 65135)) || (U32.is_ge(c, 65281) && U32.is_le(c, 65295)) || (U32.is_ge(c, 65306) && U32.is_le(c, 65312)) || (U32.is_ge(c, 65339) && U32.is_le(c, 65344)) || (U32.is_ge(c, 65371) && U32.is_le(c, 65381)) || (U32.is_ge(c, 65504) && U32.is_le(c, 65518)) || (U32.is_ge(c, 65529) && U32.is_le(c, 65533))
-      || (U32.is_ge(c, 126976) && U32.is_le(c, 129791) && Bool.not(U32.is_ge(c, 127462) && U32.is_le(c, 127487)) && Bool.not(U32.is_ge(c, 127995) && U32.is_le(c, 127999)))))
+  cm.if(Bool, U32.is_lt(c, 128), u => cm.alnum(c), u => X.tx.is.alnum(c) || X.tx.is.mark(c))
 
 # white space to emphasis: a line end, the text's ends (0), or Unicode
 # white space
@@ -2009,10 +1997,10 @@ def cm.ctl.drop(s: String) -> String:
       cm.if(String, U32.is_lt(c, 32), u => cm.ctl.drop(t), u => SCon{Chr{c}, cm.ctl.drop(t)})
 
 def cm.alpha.u(+c: U32) -> Bool:
-  cm.letter(c) || (U32.is_ge(c, 128) && cm.word(c))
+  X.tx.is.letter(c)
 
 def cm.scheme.u(+c: U32) -> Bool:
-  cm.alpha.u(c) || cm.scheme.c(c)
+  X.tx.is.alnum(c) || U32.is_eq(c, 43) || U32.is_eq(c, 46) || U32.is_eq(c, 45)
 
 def cm.all.scheme(s: String) -> Bool:
   match s:

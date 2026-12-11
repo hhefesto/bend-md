@@ -21,9 +21,9 @@
       modules = [ "Md" "Cm" "Ent" ];
       # what the hub's package holds beside hub/Package.bend and the LICENSE
       hubFiles = modules ++ [ "PROOF" "PROPOSED" ];
-      # the hub's bend-text, which the package's Md.bend imports instead of
-      # ../bend-text/ (bend-text's own hub package, as published)
-      textHub = { version = "1.0.1.0"; hash = "0xb11290fe1d6fdc33cbc0dc7dbbe423e4"; };
+      # the hub's bend-text, which the package's Md.bend and Cm.bend import
+      # instead of ../bend-text/ (bend-text's own hub package, as published)
+      textHub = { version = "1.1.0.0"; hash = "0x94b1bbc26dd43f84f84a73c8f8594930"; };
       # modules over foreign (C) effects: the check names those defs, and
       # nothing else may fail
       foreign = [  ];
@@ -55,9 +55,9 @@
           mkdir $out
           cp ${self}/hub/Package.bend ${self}/LICENSE $out/
           cp ${lib.concatMapStringsSep " " (f: "${self}/${f}.bend") hubFiles} $out/
-          chmod u+w $out/Md.bend
-          sed -i 's|^import \.\./bend-text/Text\.bend as X$|import hhefesto-text@${textHub.version}/Text.bend as X|' $out/Md.bend
-          grep -qx 'import hhefesto-text@${textHub.version}/Text.bend as X' $out/Md.bend
+          chmod u+w $out/Md.bend $out/Cm.bend
+          sed -i 's|^import \.\./bend-text/Text\.bend as X$|import hhefesto-text@${textHub.version}/Text.bend as X|' $out/Md.bend $out/Cm.bend
+          for f in Md Cm; do grep -qx 'import hhefesto-text@${textHub.version}/Text.bend as X' $out/$f.bend; done
         '';
       };
 
